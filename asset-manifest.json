@@ -1,0 +1,10 @@
+{
+  "files": {
+    "main.js": "/PrimePay-system/static/js/main.b5a6d3a2.js",
+    "index.html": "/PrimePay-system/index.html",
+    "main.b5a6d3a2.js.map": "/PrimePay-system/static/js/main.b5a6d3a2.js.map"
+  },
+  "entrypoints": [
+    "static/js/main.b5a6d3a2.js"
+  ]
+}
