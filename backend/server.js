@@ -38,6 +38,62 @@ app.use(morgan("dev"));
 
 app.get("/health", (req, res) => res.json({ status: "ok", app: "PrimePay" }));
 
+app.post("/api/restaurant/onboard", async (req, res) => {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith("Bearer "))
+    return res.status(401).json({ error: "No token provided" });
+
+  const token = header.split(" ")[1];
+  try {
+    const decoded = await admin.auth().verifyIdToken(token);
+    const { businessName, address, ownerName, email } = req.body;
+    if (!businessName || !address || !ownerName || !email)
+      return res.status(400).json({ error: "businessName, address, ownerName, email required" });
+    if (decoded.email !== email) {
+      return res.status(400).json({ error: "Authenticated email does not match submitted email" });
+    }
+
+    const userDoc = await db.collection("users").doc(decoded.uid).get();
+    if (userDoc.exists && userDoc.data().restaurantId) {
+      return res.status(400).json({ error: "Business onboarding already completed" });
+    }
+
+    const now = new Date().toISOString();
+    const trialStartDate = now;
+    const trialEndDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+
+    const restRef = await db.collection("restaurants").add({
+      name: businessName,
+      address,
+      phone: req.body.phone || "",
+      adminUid: decoded.uid,
+      adminEmail: email,
+      status: "active",
+      totalOrders: 0,
+      totalFeesPaid: 0,
+      codOwedCommission: 0,
+      trialStartDate,
+      trialEndDate,
+      planStatus: "trial",
+      createdAt: now,
+    });
+
+    await db.collection("users").doc(decoded.uid).set({
+      uid: decoded.uid,
+      email,
+      name: ownerName,
+      role: "restaurant_admin",
+      restaurantId: restRef.id,
+      createdAt: now,
+    });
+
+    res.status(201).json({ restaurantId: restRef.id, message: "Restaurant onboarded successfully" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message || "Onboarding failed" });
+  }
+});
+
 // Saare routes par authMiddleware laga hua hai
 app.use("/api/payments",   authMiddleware, paymentsRouter);
 app.use("/api/invoices",   authMiddleware, invoicesRouter);

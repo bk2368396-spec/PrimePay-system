@@ -53,6 +53,9 @@ router.post("/restaurants", onlySuperAdmin, async (req, res) => {
     });
 
     // Create restaurant doc
+    const now = new Date().toISOString();
+    const trialStartDate = now;
+    const trialEndDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
     const restRef = await db.collection("restaurants").add({
       name, address: address || "", phone: phone || "",
       adminUid:  userRecord.uid,
@@ -60,7 +63,11 @@ router.post("/restaurants", onlySuperAdmin, async (req, res) => {
       status:    "active",
       totalOrders: 0,
       totalFeesPaid: 0,
-      createdAt: new Date().toISOString(),
+      codOwedCommission: 0,
+      trialStartDate,
+      trialEndDate,
+      planStatus: "trial",
+      createdAt: now,
     });
 
     // Create user profile with admin role

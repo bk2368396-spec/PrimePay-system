@@ -1,5 +1,5 @@
 // middleware/auth.js
-// Verifies Firebase token + attaches role (superadmin | admin | client)
+// Verifies Firebase token + attaches role (superadmin | admin | restaurant_admin | client)
 const { admin, db } = require("../config/firebase");
 
 const authMiddleware = async (req, res, next) => {
@@ -16,7 +16,7 @@ const authMiddleware = async (req, res, next) => {
     req.user = {
       uid:          decoded.uid,
       email:        decoded.email,
-      role:         profile.role,         // superadmin | admin | client
+      role:         profile.role,         // superadmin | admin | restaurant_admin | client
       restaurantId: profile.restaurantId || null,
       name:         profile.name || "",
     };

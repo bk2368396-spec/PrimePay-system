@@ -4,9 +4,10 @@ const express = require("express");
 const router = express.Router();
 const { db } = require("../config/firebase");
 const { requireRole } = require("../middleware/auth");
+const { checkTrial } = require("../middleware/trial");
 
-const adminOrClient = requireRole("admin", "client", "superadmin");
-const adminOnly     = requireRole("admin", "superadmin");
+const adminOrClient = requireRole("admin", "client", "restaurant_admin", "superadmin");
+const adminOnly     = requireRole("admin", "restaurant_admin", "superadmin");
 
 // Helper: get platform fee (default $0.70)
 async function getPlatformFee() {
@@ -86,7 +87,7 @@ router.post("/tables", adminOnly, async (req, res) => {
 });
 
 // ─── ORDERS (core — with $0.70 fee per order) ────────────────────────────────
-router.post("/orders", adminOrClient, async (req, res) => {
+router.post("/orders", adminOrClient, checkTrial, async (req, res) => {
   try {
     const { tableId, tableNumber, items, note, paymentMethod } = req.body;
     if (!items || !items.length) return res.status(400).json({ error: "No items" });
